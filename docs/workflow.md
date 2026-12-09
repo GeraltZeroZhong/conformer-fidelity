@@ -1,10 +1,10 @@
 # Run a conformer workflow
 
-This guide composes the package commands into a calculation with your own molecules and references. For a self-contained installation check, start with the [CPU demo](../README.md#quick-start).
+This guide composes the package commands into a calculation with your own molecules and references. Install the `evaluation` and `analysis` extras to run the full workflow. The [quick start](../README.md#quick-start) includes the installation command and a self-contained CPU demo.
 
 ## Generate, optimize and select
 
-The following example generates 80 propanol conformers, applies fixed-step MMFF94s optimization, and selects up to 20 representatives:
+The following example generates 80 propanol conformers, applies MMFF94s optimization with a cap of 200 iterations, and selects up to 20 representatives.
 
 ```bash
 conformer-fidelity generate --method etkdg --smiles 'CCCO' --count 80 --seed 7 \
@@ -34,16 +34,30 @@ The scores retain the requested denominator and report finite, chemically eligib
 
 ## Analyze paired metrics
 
-Average repeated measurements within each independent unit, then assemble a unit × method × metric NPZ cube as described in [formats and metrics](formats.md#unit-level-statistics).
+Average repeated measurements within each independent unit, then assemble a unit × method × metric NPZ cube as described in [formats and metrics](formats.md#unit-level-statistics). The four invented pairs below model binary recovery hits and give a mean difference of 0.25.
 
 ```bash
-conformer-fidelity statistics --input inputs/per-unit.npz \
-  --spec examples/contrasts.json --output results/statistics --draws 50000 --seed 0
-conformer-fidelity export --input inputs/per-unit.npz \
+mkdir -p inputs
+python - <<'PYTHON'
+import numpy as np
+
+np.savez(
+    "inputs/synthetic-metrics.npz",
+    means=np.array([[0, 1], [1, 1], [1, 0], [0, 1]], dtype=float)[..., None],
+    names=np.array(["generated", "optimized"]),
+    fields=np.array(["qhit_1"]),
+)
+PYTHON
+```
+
+```bash
+conformer-fidelity statistics --input inputs/synthetic-metrics.npz \
+  --spec examples/contrasts.json --output results/statistics --draws 1000 --seed 0
+conformer-fidelity export --input inputs/synthetic-metrics.npz \
   --statistics results/statistics/statistics.json --output results/tables
 ```
 
-The [contrast example](../examples/contrasts.json) defines `post-minus-native` for `qhit_1`. Match its method and metric names to your cube. Omitting `--spec` produces descriptive summaries. Choose contrast domains and stratum weights from the mathematical ranges and sampling design before interpreting the resulting intervals.
+The [contrast example](../examples/contrasts.json) defines `optimized-minus-generated` for `qhit_1`. Match the method and metric names to your cube when adapting the example. Omitting `--spec` produces descriptive summaries. Choose contrast domains and stratum weights from the mathematical ranges and sampling design before interpreting the resulting intervals.
 
 ## Record a calculation
 

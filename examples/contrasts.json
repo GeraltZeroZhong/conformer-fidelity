@@ -1,10 +1,10 @@
 {
   "contrasts": [
     {
-      "name": "post-minus-native",
-      "left_method": "post",
+      "name": "optimized-minus-generated",
+      "left_method": "optimized",
       "left_metric": "qhit_1",
-      "right_method": "native",
+      "right_method": "generated",
       "right_metric": "qhit_1",
       "domain": [-1.0, 1.0]
     }

@@ -61,7 +61,7 @@ result = score_pool(
 
 ## Optimization and selection
 
-`relax` applies MMFF94s optimization to the input slots and writes a separate ensemble. Status `0` denotes convergence; status `1` retains the finite coordinates at the iteration limit. Setup or optimization failures produce an unavailable output in the same slot, with the failure recorded.
+`relax` applies MMFF94s optimization to the input slots and writes a separate ensemble. Status `0` denotes convergence. Status `1` retains the finite coordinates at the iteration limit. If setup or optimization fails, the output records the failure and fills the slot's coordinates with NaNs. The presence mask still records which slots contained generator outputs.
 
 Selection uses the supplied pool, chemical eligibility, MMFF94s single-point energies and symmetry-aware pairwise heavy-atom RMSD. Candidate coordinates remain unchanged. The supported output size is 0–20.
 
@@ -126,9 +126,9 @@ from conformer_fidelity.analysis import Contrast, run_statistics
 run_statistics(
     "inputs/per-unit.npz", "results/statistics",
     contrasts=[Contrast(
-        name="post-minus-native",
-        left_method="post", left_metric="qhit_1",
-        right_method="native", right_metric="qhit_1", domain=(-1.0, 1.0),
+        name="optimized-minus-generated",
+        left_method="optimized", left_metric="qhit_1",
+        right_method="generated", right_metric="qhit_1", domain=(-1.0, 1.0),
     )],
     metric_domains={"qhit_1": (0.0, 1.0)},
     draws=50000, seed=0,
@@ -137,4 +137,6 @@ run_statistics(
 
 Hoeffding intervals use independent bounded units and the declared contrast domains. Bootstrap intervals and optional cluster-based intervals provide additional views of uncertainty under their respective resampling and dependence assumptions. Specify outcome domains from their mathematical ranges, independently of the observed extrema.
 
-The CLI accepts these declarations through `--spec`; see [the contrast example](../examples/contrasts.json) and [analysis workflow](reproduction.md#analyze-paired-metrics). With no contrasts, it produces descriptive summaries.
+The CLI accepts these declarations through `--spec`; see [the contrast example](../examples/contrasts.json) and [analysis workflow](workflow.md#analyze-paired-metrics). With no contrasts, it produces descriptive summaries.
+
+`export` copies values from the supplied metric cube and optional statistics report. Before copying a report, it matches the unit count, method labels and metric labels. Supply a report calculated from the same observations.

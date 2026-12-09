@@ -13,7 +13,7 @@ Reusable code lives in `src/conformer_fidelity/`. The command-line interface dis
 | Module | Responsibility |
 | --- | --- |
 | `chemistry` | Molecular identity, stereochemistry, atom ordering and symmetry |
-| `generators` | Backend adapters and fixed-slot MMFF94s optimization |
+| `generators` | Backend adapters and the shared fixed-slot MMFF94s optimizer |
 | `selection` | Fixed-pool energy and diversity selection |
 | `evaluation` | Qualification, aligned RMSD and pool-level metrics |
 | `audits` | Upstream feature comparisons for stereoisomer pairs |
@@ -22,6 +22,8 @@ Reusable code lives in `src/conformer_fidelity/`. The command-line interface dis
 | `artifacts`, `cli` | Serialization and command dispatch |
 
 Backend dependencies are loaded when the corresponding operation runs. Keep basic imports and command help lightweight so Torch-based evaluation and JAX-based generation can use separate environments.
+
+Use `conformer_fidelity.generators.optimization.relax` to optimize a pool from any generator. The package-level `conformer_fidelity.generators.relax` and existing `conformer_fidelity.generators.etkdg.relax` imports resolve to the same function.
 
 ## Tests
 

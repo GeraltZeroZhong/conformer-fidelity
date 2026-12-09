@@ -1,6 +1,7 @@
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -49,7 +50,8 @@ from conformer_fidelity.chemistry import graph_context, independent_stereo
 assert graph_context({'smiles': 'CC'})['heavy'] == [0, 1]
 assert sys.modules['torch'] is None
 """
-    subprocess.run([sys.executable, '-c', code], env=os.environ.copy(), check=True,
+    env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1] / "src"))
+    subprocess.run([sys.executable, '-c', code], env=env, check=True,
                    capture_output=True, text=True)
 
 
