@@ -15,7 +15,7 @@ python -m pip install -e '.[evaluation,analysis]'
 conformer-fidelity demo --output demo-output
 ```
 
-The CPU demo generates ethanol conformers, applies MMFF94s optimization, and writes stereochemical diagnostics and recovery scores. It uses the first generated conformer as its reference, making the example self-contained. Choose a new output directory for each run.
+The CPU demo saves an ethanol conformer pool and a copy optimized with MMFF94s. It writes stereochemical diagnostics and recovery scores for the generated pool, using its first conformer as the reference. Choose a new output directory for each run.
 
 The base installation, `python -m pip install -e .`, includes NumPy and RDKit. The `evaluation` extra adds the scoring dependencies; `analysis` adds SciPy. Neural backends use their upstream environments and locally supplied checkpoints; see [backend setup](docs/backends.md).
 
@@ -50,11 +50,11 @@ Coordinates retain the input graph's atom order. Generation and optimization pre
 
 Recovery is evaluated over three nested candidate sets: finite outputs, chemically eligible outputs, and jointly qualified outputs. A recovery hit requires the same conformer to pass the relevant checks and meet the aligned heavy-atom RMSD threshold. Independent stereochemical diagnostics identify errors even when another check fails first.
 
-These metrics describe ligand-internal conformation and the configured geometric checks. See [formats and metrics](docs/formats.md) for atom mapping, qualification rules, denominators and uncertainty estimates.
+These metrics describe intramolecular geometry and agreement with the reference conformation. See [formats and metrics](docs/formats.md) for atom mapping, qualification rules, denominators and uncertainty estimates.
 
 ## Documentation
 
-- [Run a conformer workflow](docs/reproduction.md): generation, selection, scoring and analysis
+- [Run a conformer workflow](docs/workflow.md): generation, selection, scoring and analysis
 - [Backend setup](docs/backends.md): environments, model assets and adapter settings
 - [Formats and metrics](docs/formats.md): array schemas and measurement definitions
 - [Development](docs/development.md): module organization, testing and packaging

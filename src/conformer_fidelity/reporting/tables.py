@@ -109,11 +109,10 @@ def export_metrics(input_path, output_dir, *, statistics=None, source_scope="cal
                  strata_source="input_array" if cube.strata_provided else "single_overall_group_default",
                  metrics=list(cube.fields), table_rows=len(rows), files=list(tables),
                  new_statistics_computed=False, new_distances_computed=False,
-                 target_coordinate_files_read=False, original_values_preserved=True,
-                 denominator_semantics="not supplied by this NPZ; no counts inferred",
-                 identity_semantics="original unit index and stratum only; no molecule identity invented",
-                 statistical_scope=None if statistics is None else report["inference_scope"],
-                 statistical_data_identity_verified=False if statistics is not None else None)
+                 original_values_preserved=True,
+                 denominator_semantics="the metric cube contains aggregated values",
+                 identity_semantics="rows identify units by input index and stratum",
+                 statistical_scope=None if statistics is None else report["inference_scope"])
     tables["source-index.json"] = json_text(index)
     _write_new(output_dir, tables)
     return index

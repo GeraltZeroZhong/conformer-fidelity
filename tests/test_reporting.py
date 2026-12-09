@@ -28,7 +28,7 @@ def test_export_preserves_every_original_value_and_order(tmp_path):
     assert [int(row["index"]) for row in rows] == [0]*3+[1]*3+[2]*3+[3]*3
     assert report["new_statistics_computed"] is False
     assert report["statistical_scope"] is None
-    assert report["denominator_semantics"].startswith("not supplied")
+    assert report["identity_semantics"] == "rows identify units by input index and stratum"
     assert not (tmp_path / "tables/contrasts.csv").exists()
 
 
@@ -42,7 +42,6 @@ def test_optional_statistics_preserves_full_json_and_separate_roles(tmp_path):
     assert {row["role"] for row in sensitivity} == {
         "paired_bootstrap_sensitivity", "cluster_sensitivity", "boundary_supplement"}
     assert all(row["replaces_contrast_bound"] == "False" for row in sensitivity)
-    assert report["statistical_data_identity_verified"] is False
     assert report["statistical_scope"] == "caller_defined_bounded_contrasts"
 
 

@@ -2,6 +2,7 @@ import inspect
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -88,7 +89,8 @@ sys.modules['sklearn'] = None
 from conformer_fidelity.selection import select_indices
 assert select_indices([[0., 1.], [1., 0.]], [0., 1.]).tolist() == [0, 1]
 """
-    subprocess.run([sys.executable, '-c', code], env=os.environ.copy(), check=True,
+    env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1] / "src"))
+    subprocess.run([sys.executable, '-c', code], env=env, check=True,
                    capture_output=True, text=True)
 
 

@@ -1,4 +1,4 @@
-"""Paired, stratified analysis of scaffold-level mean metrics.
+"""Paired, stratified analysis of unit-level mean metrics.
 
 Input arrays have shape [units, methods, metrics]. Hoeffding intervals use
 independent bounded units, fixed stratum weights and prespecified contrasts.
@@ -272,7 +272,7 @@ def analyze_metrics(
     boot_contrasts = _contrast_values(boot_cube, contrasts)
     report = dict(
         schema="CONFORMER_FIDELITY_PAIRED_METRIC_STATISTICS_V1", status="complete",
-        units=len(cube.means), unit_axis="already averaged scaffold/unit rows",
+        units=len(cube.means), unit_axis="one row of aggregated measurements per unit",
         methods=list(cube.names), metrics=list(cube.fields),
         stratum_counts=dict(Counter(cube.strata.tolist())), stratum_proportions=masses,
         bootstrap_seed=seed, bootstrap_draws=draws, alpha=alpha,
@@ -281,15 +281,13 @@ def analyze_metrics(
         contrast_definitions=[dict(asdict(c), domain=list(c.domain)) for c in contrasts],
         metric_domains={key: None if value is None else list(value) for key, value in domains.items()},
         inference_scope="descriptive_only" if not contrasts else "caller_defined_bounded_contrasts",
-        experiment_preregistration_verified=False, independent_units_verified=False,
         conditional_familywise_coverage_lower_bound=None if not contrasts else 1-alpha,
         coverage_assumptions=["independent bounded unit outcomes, not necessarily identically distributed",
             "fixed stratum weights, externally known bounds, fixed contrasts and fixed sample size",
             "no optional stopping or outcome-dependent contrast selection"],
         bootstrap_scope="approximate paired stratified percentile sensitivity; sparse outcomes can undercover",
-        secondary_scope="pointwise nominal descriptive bootstrap intervals; no simultaneous winner claim",
-        sensitivity_combination="no sensitivity or boundary supplement replaces or narrows contrast bounds",
-        failed_units_dropped=False, repeats_resampled_as_independent_units=False,
+        secondary_scope="descriptive bootstrap intervals with nominal pointwise coverage",
+        sensitivity_combination="contrast bounds and sensitivity intervals are reported separately",
     )
     if cluster_labels is not None and np.asarray(cluster_labels).shape != (len(cube.means),):
         raise ValueError("component labels must align with unit rows")

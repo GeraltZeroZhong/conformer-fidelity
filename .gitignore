@@ -1,4 +1,5 @@
 # Local workspace.
+/.internal/
 /internal/
 
 # Generated artifacts.

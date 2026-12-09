@@ -4,7 +4,7 @@ import pytest
 from rdkit import Chem
 from rdkit.Chem import AllChem
 
-from conformer_fidelity.generators import etkdg
+from conformer_fidelity.generators import etkdg, optimization
 from conformer_fidelity.generators._common import (
     UnsupportedGraph, coordinate_identity, fixed_slots, input_molecule,
     input_to_native_mapping,
@@ -94,7 +94,7 @@ def test_relax_preserves_missing_nonfinite_and_distorted_slots():
     xyz[0, 0, 0] += 2.0  # No initial geometry eligibility filter.
     xyz[2] = np.nan
     original = xyz.copy()
-    result = etkdg.relax('CCO', xyz, present_mask=[True, False, True, True])
+    result = optimization.relax('CCO', xyz, present_mask=[True, False, True, True])
     assert result['coordinates'].shape == xyz.shape
     assert result['present_mask'].tolist() == [True, False, True, True]
     assert result['optimizer_attempted'] == [True, False, False, True]
@@ -118,7 +118,7 @@ def test_status1_retains_actual_coordinates_and_explicit_iteration_budget(monkey
 
     monkeypatch.setattr(AllChem, 'MMFFGetMoleculeForceField', lambda *a, **k: ForceField())
     xyz = coordinates(count=2)
-    result = etkdg.relax('CCO', xyz, max_iterations=17)
+    result = optimization.relax('CCO', xyz, max_iterations=17)
     np.testing.assert_array_equal(result['coordinates'], xyz)
     assert result['optimizer_status'] == [1, 1]
     assert result['optimizer_failure'] == [None, None]
@@ -127,7 +127,7 @@ def test_status1_retains_actual_coordinates_and_explicit_iteration_budget(monkey
 
 def test_missing_parameters_never_fall_back_to_native(monkeypatch):
     monkeypatch.setattr(AllChem, 'MMFFGetMoleculeProperties', lambda *a, **k: None)
-    result = etkdg.relax('CCO', coordinates(count=2))
+    result = optimization.relax('CCO', coordinates(count=2))
     assert np.isnan(result['coordinates']).all()
     assert result['present_mask'].all()
     assert result['optimizer_attempted'] == [False, False]
@@ -145,7 +145,7 @@ def test_optimizer_exception_keeps_failed_slot_and_other_success(monkeypatch):
         return original(*args, **kwargs)
 
     monkeypatch.setattr(AllChem, 'MMFFGetMoleculeForceField', forcefield)
-    result = etkdg.relax('CCO', coordinates(count=2))
+    result = optimization.relax('CCO', coordinates(count=2))
     assert np.isnan(result['coordinates'][0]).all()
     assert np.isfinite(result['coordinates'][1]).all()
     assert 'synthetic optimizer failure' in result['optimizer_failure'][0]
@@ -155,4 +155,4 @@ def test_generation_and_relaxation_do_not_accept_target_inputs():
     with pytest.raises(TypeError):
         etkdg.generate('CCO', target_coordinates=coordinates()[0])
     with pytest.raises(TypeError):
-        etkdg.relax('CCO', coordinates(), target_coordinates=coordinates()[0])
+        optimization.relax('CCO', coordinates(), target_coordinates=coordinates()[0])

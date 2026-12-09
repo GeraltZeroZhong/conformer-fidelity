@@ -70,8 +70,7 @@ def test_explicit_contrasts_sign_domains_and_separate_sensitivities():
     assert report["contrasts"]["gap"]["method"] == "fixed_bounded_hoeffding"
     assert report["secondary"]["native"]["rmsd"]["ci"] is None
     assert report["secondary"]["native"]["rmsd"]["boundary_supplement"] is None
-    assert report["experiment_preregistration_verified"] is False
-    assert report["independent_units_verified"] is False
+    assert report["conditional_familywise_coverage_lower_bound"] == .95
     assert set(report["paired_bootstrap_sensitivity"]) == {"gap", "change"}
     assert set(report["cluster_sensitivity"]) == {"gap", "change"}
 

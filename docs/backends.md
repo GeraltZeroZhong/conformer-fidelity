@@ -9,16 +9,17 @@ Install each external backend in its upstream environment. Supply the source che
 The base NumPy/RDKit installation supports ETKDGv3 generation and MMFF94s optimization. Generation and optimization produce separate arrays and artifacts.
 
 ```python
-from conformer_fidelity.generators.etkdg import generate, relax
+from conformer_fidelity.generators.etkdg import generate
+from conformer_fidelity.generators.optimization import relax
 
 original = generate("CCO", count=20, seed=7)
-post = relax(
+optimized = relax(
     "CCO", original["coordinates"],
     present_mask=original["present_mask"], max_iterations=200,
 )
 ```
 
-Use `select` to reduce a larger pool to an output budget using energy or geometric diversity. The [workflow guide](reproduction.md) shows these operations together.
+Use `select` to reduce a larger pool to an output budget using energy or geometric diversity. The [workflow guide](workflow.md) shows these operations together.
 
 ## ET-Flow
 
@@ -40,7 +41,7 @@ In an environment that already provides the package's NumPy/RDKit requirements, 
 
 ```bash
 conformer-fidelity generate --method avgflow --smiles 'CCO' --count 20 --seed 7 \
-  --source /path/to/avgflow --checkpoint /path/to/avgflow_52m_reflow_ckpt.pkl \
+  --source /path/to/avgflow --checkpoint /path/to/avgflow_52m_reflow.pkl \
   --config /path/to/avgflow_52m_reflow_gen.yaml --device cuda \
   --output results/avgflow.npz
 ```

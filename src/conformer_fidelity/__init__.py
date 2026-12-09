@@ -3,4 +3,4 @@
 Generator and evaluation backends load independently when requested.
 """
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"

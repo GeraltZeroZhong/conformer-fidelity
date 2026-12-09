@@ -30,7 +30,7 @@ def test_missing_neural_assets_does_not_start_download(tmp_path, capsys):
 def test_cpu_demo(tmp_path):
     output = tmp_path / "demo"
     assert main(["demo", "--output", str(output)]) == 0
-    assert json.loads((output / "example.json").read_text())["benchmark"] is False
+    assert json.loads((output / "example.json").read_text())["synthetic"] is True
     assert len(json.loads((output / "identity.json").read_text())["slots"]) == 20
     assert (output / "scores.json").is_file()
     with pytest.raises(SystemExit):

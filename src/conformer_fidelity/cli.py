@@ -25,7 +25,7 @@ def parser():
     generate.add_argument("--device", default="cpu")
     generate.add_argument("--timeout-ms", type=int, default=60000)
 
-    relax = commands.add_parser("relax", help="MMFF94s postprocessing with fixed output slots")
+    relax = commands.add_parser("relax", help="Optimize conformers with MMFF94s and preserve output slots")
     relax.add_argument("--input", type=Path, required=True)
     relax.add_argument("--output", type=Path, required=True)
     relax.add_argument("--iterations", type=int, default=200)
@@ -37,7 +37,7 @@ def parser():
                                              "energy_rmsd05", "energy_rmsd10"), default="facility")
     select.add_argument("--count", type=int, default=20, help="Output slots, up to 20; missing slots stay missing")
 
-    score = commands.add_parser("score", help="Score finite/original/qualified recovery against a reference")
+    score = commands.add_parser("score", help="Score reference recovery at three qualification levels")
     score.add_argument("--input", type=Path, required=True)
     score.add_argument("--reference", type=Path, required=True)
     score.add_argument("--reference-index", type=int, default=0)
@@ -54,14 +54,14 @@ def parser():
     audit.add_argument("--output", type=Path, required=True)
     audit.add_argument("--seed", type=int, default=0)
 
-    statistics = commands.add_parser("statistics", help="Analyze already aggregated per-scaffold metrics")
+    statistics = commands.add_parser("statistics", help="Analyze metrics averaged within each independent unit")
     statistics.add_argument("--input", type=Path, required=True)
     statistics.add_argument("--output", type=Path, required=True, help="New output directory")
     statistics.add_argument("--spec", type=Path, help="Explicit contrasts, domains and stratum weights in JSON")
     statistics.add_argument("--draws", type=int, default=50000)
     statistics.add_argument("--seed", type=int, default=0)
 
-    export = commands.add_parser("export", help="Export per-scaffold metrics and an optional statistics result")
+    export = commands.add_parser("export", help="Export unit-level metrics and optional statistics")
     export.add_argument("--input", type=Path, required=True)
     export.add_argument("--output", type=Path, required=True)
     export.add_argument("--statistics", type=Path)
@@ -165,7 +165,8 @@ def _identity(args):
 
 def _demo(output):
     from .artifacts import save_ensemble, save_json
-    from .generators.etkdg import generate, relax
+    from .generators.etkdg import generate
+    from .generators.optimization import relax
 
     if output.exists():
         raise FileExistsError("Choose a new demo output directory")
@@ -179,7 +180,7 @@ def _demo(output):
                              reference_index=0, requested=20, output=output / "scores.json"))
     _identity(argparse.Namespace(input=output / "candidates.npz", output=output / "identity.json"))
     # The first generated conformer serves as the workflow example's reference.
-    save_json(output / "example.json", dict(synthetic=True, benchmark=False,
+    save_json(output / "example.json", dict(synthetic=True,
               reference="first generated candidate", smiles=smiles))
     return output
 
@@ -192,7 +193,7 @@ def main(argv=None):
             output = _generate(args)
         elif args.command == "relax":
             from .artifacts import load_ensemble, save_ensemble
-            from .generators.etkdg import relax
+            from .generators.optimization import relax
             candidate = load_ensemble(args.input)
             result = relax(candidate["smiles"], candidate["coordinates"],
                            present_mask=candidate["present_mask"], max_iterations=args.iterations)
